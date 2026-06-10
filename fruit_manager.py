@@ -1,13 +1,32 @@
 import json
 import os 
+from datetime import datetime
 
 DATA_DIR = "data"
 PRIX_PATH  = os.path.join(DATA_DIR, "prix.json")
 INVENTAIRE_PATH = os.path.join(DATA_DIR, "inventaire.txt")
 TRESORERIE_PATH = os.path.join(DATA_DIR, "tresorerie.json")
 
-
-
+def enregistrer_tresorerie_historique(tresorerie, fichier="data/tresorerie_history.json"):
+    historique = []
+    if os.path.exists(fichier):
+        with open(fichier, "r") as f:
+            try:
+                historique = json.load(f)
+            except:
+                historique = []
+    historique.append({"timestamp": datetime.now().isoformat(), "tresorerie": tresorerie})
+    with open(fichier, "w") as f:
+        json.dump(historique, f)
+        
+def lire_tresorerie_historique(fichier="data/tresorerie_history.json"):
+    if os.path.exists(fichier):
+        with open(fichier, "r") as f:
+            try:
+                return json.load(f)
+            except:
+                return []      
+        return []
 
 def ouvrir_prix(path=PRIX_PATH):
     os.makedirs(DATA_DIR, exist_ok=True)
@@ -76,6 +95,7 @@ def vendre(inventaire, fruit, quantite, tresorerie, prix):
     if inventaire.get(fruit, 0) >= quantite:
         inventaire[fruit] -= quantite
         tresorerie += prix.get(fruit, 0) * quantite
+        enregistrer_tresorerie_historique(tresorerie)
         print(f"\n Vendu {quantite} {fruit} !")
         return (inventaire, tresorerie)
     else: 
